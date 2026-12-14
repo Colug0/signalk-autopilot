@@ -534,6 +534,18 @@ var dispatchMessages = function (jsonData) {
   }
 }
 
+// A cleared value can change which target is shown: show that one's value,
+// or none when neither target has a value left.
+var redrawShown = function () {
+  var shown = displayByPathParams[shownPath()];
+  if (shown) {
+    if (typeValIconDiv.innerHTML !== shown.typeVal) {
+      typeValIconDiv.innerHTML = shown.typeVal;
+    }
+    setHeadindValue(shown.value);
+  }
+}
+
 var buildHeadindValue = function (path, value) {
   var displayByPathParam = displayByPathParams[path];
 
@@ -542,21 +554,19 @@ var buildHeadindValue = function (path, value) {
     return null;
   }
 
-  value = Math.round(value * (180 / Math.PI));
-  displayByPathParam.value = ((typeof value === 'undefined') || isNaN(value)) ? '' : value + '&deg;';
   clearTimeout(displayByPathParam.handleTimeout);
+  // null means the value is not available: clear it instead of showing 0°.
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    displayByPathParam.value = '';
+    redrawShown();
+    return;
+  }
+
+  displayByPathParam.value = Math.round(value * (180 / Math.PI)) + '&deg;';
   displayByPathParam.handleTimeout = setTimeout(() => {
     console.log('timeout:{' + pilotStatus + '}[' + path + ']' + displayByPathParams[path].value);
     displayByPathParams[path].value = '';
-    // The expired value can change which target is shown: show that one's
-    // value, or none when neither target has a value left.
-    var shown = displayByPathParams[shownPath()];
-    if (shown) {
-      if (typeValIconDiv.innerHTML !== shown.typeVal) {
-        typeValIconDiv.innerHTML = shown.typeVal;
-      }
-      setHeadindValue(shown.value);
-    }
+    redrawShown();
   }, timeoutValue, path);
 
   if (shownPath() == path) {
