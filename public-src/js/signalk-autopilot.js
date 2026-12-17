@@ -348,8 +348,7 @@ export function changePreferedDisplayMode() {
   const nextIndex = (currentIndex + 1) % pathForPilotStatus.length;
   preferedDisplayMode[displayMode()] = pathForPilotStatus[nextIndex];
   localStorage.setItem('signalk-autopilot', JSON.stringify({ preferedDisplayMode: preferedDisplayMode }));
-  setHeadindValue(displayByPathParams[preferedDisplayMode[displayMode()]].value);
-  typeValIconDiv.innerHTML = displayByPathParams[preferedDisplayMode[displayMode()]].typeVal;
+  redrawShown();
 }
 
 var confirmTack = function (cmd) {
