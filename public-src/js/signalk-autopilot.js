@@ -626,6 +626,12 @@ var setPilotStatus = function (value) {
     // As text: the state comes from a delta, and is shown as it is.
     if (pilotStatusDiv.textContent !== value) {
       setHeadindValue('');
+      // A target belongs to the state that set it: drop it, so that a redraw
+      // before the pilot reports the new one shows no stale value.
+      for (const path of Object.keys(otherTarget)) {
+        clearTimeout(displayByPathParams[path].handleTimeout);
+        displayByPathParams[path].value = '';
+      }
       pilotStatusDiv.textContent = value;
     }
   }
